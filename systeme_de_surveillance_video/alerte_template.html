@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: Arial, sans-serif; color: #333; background-color: #f4f4f4; padding: 20px; }
+    .card { max-width: 600px; margin: auto; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .header { background-color: #d9534f; color: white; padding: 15px; text-align: center; }
+    .content { padding: 20px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+    td { padding: 10px; border-bottom: 1px solid #eee; }
+    .footer { font-size: 12px; color: #888; text-align: center; padding: 15px; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h2 style="margin:0;">Alerte de Surveillance</h2>
+    </div>
+    <div class="content">
+      <p>Un mouvement a été détecté par votre système de sécurité.</p>
+      <table>
+        <tr><td><strong>Caméra :</strong></td><td>$nom_camera</td></tr>
+        <tr><td><strong>Emplacement :</strong></td><td>$emplacement</td></tr>
+        <tr><td><strong>Date et heure :</strong></td><td>$date_heure</td></tr>
+      </table>
+      <p>La capture de l'événement est jointe à ce courriel.</p>
+    </div>
+    <div class="footer">
+      Notification générée automatiquement par votre système de surveillance.
+    </div>
+  </div>
+</body>
+</html>
