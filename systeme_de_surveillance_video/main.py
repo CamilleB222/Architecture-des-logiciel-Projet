@@ -8,13 +8,13 @@ from dotenv import load_dotenv
 def main():
     a : AcquisitionImage = AcquisitionImage("http://192.168.1.64/","admin","linux111")
 
-    tc = a.connection_camera()
+    #tc = a.connection_camera()
     t = a.get_image()
 
     img_t = Image.fromarray(t)
-    img_t.save("testCamera.jpg", format="JPEG", quality=95)
+    img_t.save("testCamera2.jpg", format="JPEG", quality=95)
 
-    load_dotenv()
+    #load_dotenv()
 
     #account_sid = os.getenv("TWILIO_ACCOUNT_SID")
     #api_key_sid = os.getenv("TWILIO_API_KEY_SID")
