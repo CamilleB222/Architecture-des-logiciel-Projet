@@ -128,7 +128,7 @@ class TwilioMMSAlerte(TwilioAlerte):
         
         response = self.session.post(self.base_url, data=self.payload)
 
-        if response.status_code != 200:
+        if response.status_code <= 200 or response.status_code >= 300:
             return False
 
         self.payload = None

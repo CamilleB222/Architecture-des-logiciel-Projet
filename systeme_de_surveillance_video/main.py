@@ -17,17 +17,19 @@ def main():
 
     if account_sid is None or api_key_sid is None or api_key_secret is None or garage_key_id is None or garage_secret_key is None:
         return
+    
 
-    #tma : TwilioMailAlerte = TwilioMailAlerte(account_sid, api_key_sid, api_key_secret, "test@servadanac.ca", "Test", "xavier400@outlook.fr", "Xavier")
-    tmmsa : TwilioMMSAlerte = TwilioMMSAlerte(account_sid, api_key_sid, api_key_secret, "+18734379549", "+14183761241", "surveillance", garage_key_id, garage_secret_key, "https://s3.servadanac.ca", "garage")
+    #tma : TwilioMailAlerte = TwilioMailAlerte(account_sid, api_key_sid, api_key_secret, "test@servadanac.ca", "Test", "camille.barrette@hotmail.com", "Camille")
+    #tmmsa : TwilioMMSAlerte = TwilioMMSAlerte(account_sid, api_key_sid, api_key_secret, "+18734379549", "+15812350888", "surveillance", garage_key_id, garage_secret_key, "https://s3.servadanac.ca", "garage")
+    #tmmsa : TwilioMMSAlerte = TwilioMMSAlerte(account_sid, api_key_sid, api_key_secret, "+18734379549", "+15812350888", "surveillance")
 
     img = Image.open("test.png")
 
     #tma.generer_alerte(img, "Test", "Test")
     #tma.envoyer_alerte()
 
-    tmmsa.generer_alerte(img, "Test", "Test")
-    tmmsa.envoyer_alerte()
+    #tmmsa.generer_alerte(img, "Test", "Test")
+    #tmmsa.envoyer_alerte()
 
 
     
