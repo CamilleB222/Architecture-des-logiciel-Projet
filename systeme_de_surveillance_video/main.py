@@ -7,6 +7,7 @@ from PIL import Image
 import sys
 import os
 from dotenv import load_dotenv
+from mainControleur import MainControleur
 
 
 def main():
@@ -15,6 +16,8 @@ def main():
     app = QApplication.instance()
     if app is None:
         app = QApplication(sys.argv)
+        
+    main_controleur : MainControleur = MainControleur()
 
     sys.exit(app.exec())
 
