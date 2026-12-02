@@ -78,7 +78,7 @@ class MainControleur:
             #arret boucle
             pass
         elif evenement == "testerCamera":
-            self._url, self._nom_utilisateur, self._mdp, self._intervalle,self._sensibilite = self.controleur_window.get_infos_camera()
+            self._url, self._nom_utilisateur, self._mdp, self._intervalle,self._sensibilite = self.controleur_window.get_infos_test_camera()
             acquisitionImageTesteCamera = AcquisitionImage(self._url, self._nom_utilisateur, self._mdp)
             self.controleur_window.resultat_test_camera(acquisitionImageTesteCamera.connection_camera())
 
