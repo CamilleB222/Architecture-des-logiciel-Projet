@@ -1,4 +1,6 @@
 from controleurWindow import ControleurWindow
+from acquisitionImage import AcquisitionImage
+from threading import Thread, Event
 
 class MainControleur:
     _url : str
@@ -18,6 +20,9 @@ class MainControleur:
     _s3_key_secret : str
     _s3_end_point : str
     _s3_region_name : str
+
+    _thread_surveillance : Thread
+    _thread_surveillance_event : Event
 
 
     def __init__(self):
@@ -44,12 +49,15 @@ class MainControleur:
     
     def evenement_ui(self, evenement:str, payload : object = None):
         if evenement == "demarerSurveillanceTexto":
+            self._thread_surveillance_event = Event()
+            self._thread_surveillance = Thread(target=self.surveillance)
             #boucle de get_image 
                 #controleur_window.get_infos_camera()
                 #controleur_window.get_infos_alerte_texto()
                 #controleur_window.rafraichir_image(#n.parray)
             pass
         elif evenement == "demarerSurveillanceCourriel":
+            self._thread_surveillance
             #boucle de get_image 
                 #controleur_window.get_infos_camera()
                 #controleur_window.get_infos_alerte_courriel()
@@ -78,6 +86,10 @@ class MainControleur:
             #controleur_window.get_infos_alerte_texto()
             #controleur_window.get_infos_alerte_courriel()
             pass
+
+    def surveillance(self, ):
+        while not self._thread_surveillance_event.is_set():
+
 
     
        
