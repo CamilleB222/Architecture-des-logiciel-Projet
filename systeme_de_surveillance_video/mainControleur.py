@@ -27,7 +27,7 @@ class MainControleur:
 
     def __init__(self):
         self.controleur_window = ControleurWindow()
-
+        
         self._url = ""
         self._nom_utilisateur = ""
         self._mdp = ""
@@ -46,34 +46,30 @@ class MainControleur:
         self._s3_region_name = ""
         
         self.controleur_window.ajouter_observateur(self.evenement_ui)
+
+        self.acquisitionImage = AcquisitionImage(self._url, self._nom_utilisateur, self._mdp)
     
     def evenement_ui(self, evenement:str, payload : object = None):
         if evenement == "demarerSurveillanceTexto":
-            self._thread_surveillance_event = Event()
-            self._thread_surveillance = Thread(target=self.surveillance)
-            #boucle de get_image 
-                #controleur_window.get_infos_camera()
-                #controleur_window.get_infos_alerte_texto()
-                #controleur_window.rafraichir_image(#n.parray)
-            pass
+            self._url, self._nom_utilisateur, self._mdp, self._intervalle,self._sensibilite = self.controleur_window.get_infos_camera()
+            self._account_id, self._api_key_id, self._api_key_secret, self._num_exp, self._num_recep, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name = self.controleur_window.get_infos_alerte_texto()
+            
+            
         elif evenement == "demarerSurveillanceCourriel":
-            self._thread_surveillance
-            #boucle de get_image 
-                #controleur_window.get_infos_camera()
-                #controleur_window.get_infos_alerte_courriel()
-                #controleur_window.rafraichir_image(#n.parray)
-            pass
+            self._url, self._nom_utilisateur, self._mdp, self._intervalle,self._sensibilite = self.controleur_window.get_infos_camera()
+            self._account_id, self._api_key_id, self._api_key_secret, self._mail_exp, self._mail_recep = self.controleur_window.get_infos_alerte_courriel()
+
+            
         elif evenement == "demarerSurveillanceDeux":
-            #boucle de get_image 
-                #controleur_window.get_infos_camera()
-                #controleur_window.get_infos_alerte_deux()
-                #controleur_window.rafraichir_image(#n.parray)
-            pass
+            self._url, self._nom_utilisateur, self._mdp, self._intervalle,self._sensibilite = self.controleur_window.get_infos_camera()
+            self._account_id, self._api_key_id, self._api_key_secret, self._mail_exp, self._mail_recep, self._num_exp, self._num_recep, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name = self.controleur_window.get_infos_alerte_deux()
+
+            
         elif evenement == "arreterSurveillance":
             #arret boucle
             pass
         elif evenement == "testerCamera":
-            #controleur_window.get_infos_test_camera()
+            self._url, self._nom_utilisateur, self._mdp, self._intervalle,self._sensibilite = self.controleur_window.get_infos_camera()
             #controleur_window.resultat_test_camera(#resultat)
             pass
         elif evenement == "testerAlerteTexto":

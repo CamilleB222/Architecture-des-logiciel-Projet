@@ -186,6 +186,11 @@ class ControleurWindow:
         self.window_parametre.txt_S3_end_point.setText(self._s3_end_point)
         self.window_parametre.txt_S3_region_name.setText(self._s3_region_name)
 
+        if self._surveillance_camera:
+            self.window_parametre.bouton_enregistrer.setEnabled(True)
+        else:
+            self.window_parametre.bouton_enregistrer.setEnabled(False)
+
         self.window_parametre.type.currentTextChanged.connect(self.changement_type_alerte)
         self.changement_type_alerte(self._type_alerte)
 
@@ -496,7 +501,7 @@ class ControleurWindow:
                     return             
 
     def get_infos_camera(self):
-        return self._url, self._nom_utilisateur, self._mdp, self._sensibilite
+        return self._url, self._nom_utilisateur, self._mdp, self._intervalle, self._sensibilite
     def get_infos_alerte_texto(self):
         return self._account_id, self._api_key_id, self._api_key_secret, self._num_exp, self._num_recep, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name
     def get_infos_alerte_courriel(self):
