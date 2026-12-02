@@ -1,9 +1,45 @@
 from controleurWindow import ControleurWindow
 
 class MainControleur:
+    _url : str
+    _nom_utilisateur : str
+    _mdp : str
+    _intervalle : int | None
+    _sensibilite : str | None
+
+    _account_id : str
+    _api_key_id : str
+    _api_key_secret : str
+    _mail_exp : str
+    _mail_recep : str
+    _num_exp : str
+    _num_recep : str
+    _s3_key_id : str
+    _s3_key_secret : str
+    _s3_end_point : str
+    _s3_region_name : str
+
+
     def __init__(self):
         self.controleur_window = ControleurWindow()
-         
+
+        self._url = ""
+        self._nom_utilisateur = ""
+        self._mdp = ""
+        self._intervalle = None
+        self._sensibilite = None
+        self._account_id = ""
+        self._api_key_id = ""
+        self._api_key_secret = ""
+        self._mail_exp = ""
+        self._mail_recep = ""
+        self._num_exp = ""
+        self._num_recep = ""
+        self._s3_key_id = ""
+        self._s3_key_secret = ""
+        self._s3_end_point = ""
+        self._s3_region_name = ""
+        
         self.controleur_window.ajouter_observateur(self.evenement_ui)
     
     def evenement_ui(self, evenement:str, payload : object = None):
