@@ -275,8 +275,9 @@ class ControleurWindow:
         url = self.window_parametre.txt_URL.text()
         nom_utilisateur = self.window_parametre.txt_nom_utilisateur.text()
         mdp = self.window_parametre.txt_mdp.text()
+        intervalle = self.window_parametre.interval.currentText()
         sensibilite = self.window_parametre.sensibilite.currentText()
-        return url, nom_utilisateur, mdp, sensibilite
+        return url, nom_utilisateur, mdp, intervalle, sensibilite
 
     def resultat_test_camera(self, result : bool):
         if result:
