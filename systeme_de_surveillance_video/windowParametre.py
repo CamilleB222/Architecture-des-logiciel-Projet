@@ -57,6 +57,8 @@ class WindowParametre(QWidget):
         self.label_num_reception = QLabel("Numéro de réception : ")
         self.txt_num_reception = QLineEdit()
         self.label_image_texto = QLabel("Pour reçevoir l'image par texto, remplir les champs suivants : ")
+        self.label_S3_name = QLabel("S3 name : ")
+        self.txt_s3_name = QLineEdit()
         self.label_S3_key_id = QLabel("S3 key id : ")
         self.txt_S3_key_id = QLineEdit()
         self.label_S3_key_secret = QLabel("S3 key secret : ")
@@ -88,6 +90,8 @@ class WindowParametre(QWidget):
             self.label_num_reception,
             self.txt_num_reception,
             self.label_image_texto,
+            self.label_S3_name,
+            self.txt_S3_name,
             self.label_S3_key_id,
             self.txt_S3_key_id,
             self.label_S3_key_secret,
@@ -136,14 +140,16 @@ class WindowParametre(QWidget):
         self.grid_service_alerte.addWidget(self.label_num_reception,8,0,Qt.AlignmentFlag.AlignRight)
         self.grid_service_alerte.addWidget(self.txt_num_reception,8,1)
         self.grid_service_alerte.addWidget(self.label_image_texto,9,0,1,2)
-        self.grid_service_alerte.addWidget(self.label_S3_key_id,10,0,Qt.AlignmentFlag.AlignRight)
-        self.grid_service_alerte.addWidget(self.txt_S3_key_id,10,1)
-        self.grid_service_alerte.addWidget(self.label_S3_key_secret,11,0,Qt.AlignmentFlag.AlignRight)
-        self.grid_service_alerte.addWidget(self.txt_S3_key_secret,11,1)
-        self.grid_service_alerte.addWidget(self.label_S3_end_point,12,0,Qt.AlignmentFlag.AlignRight)
-        self.grid_service_alerte.addWidget(self.txt_S3_end_point,12,1)
-        self.grid_service_alerte.addWidget(self.label_S3_region_name,13,0,Qt.AlignmentFlag.AlignRight)
-        self.grid_service_alerte.addWidget(self.txt_S3_region_name,13,1)
+        self.grid_service_alerte.addWidget(self.label_S3_name,10,0,Qt.AlignmentFlag.AlignRight)
+        self.grid_service_alerte.addWidget(self.txt_s3_name,10,1)
+        self.grid_service_alerte.addWidget(self.label_S3_key_id,11,0,Qt.AlignmentFlag.AlignRight)
+        self.grid_service_alerte.addWidget(self.txt_S3_key_id,11,1)
+        self.grid_service_alerte.addWidget(self.label_S3_key_secret,12,0,Qt.AlignmentFlag.AlignRight)
+        self.grid_service_alerte.addWidget(self.txt_S3_key_secret,12,1)
+        self.grid_service_alerte.addWidget(self.label_S3_end_point,13,0,Qt.AlignmentFlag.AlignRight)
+        self.grid_service_alerte.addWidget(self.txt_S3_end_point,13,1)
+        self.grid_service_alerte.addWidget(self.label_S3_region_name,14,0,Qt.AlignmentFlag.AlignRight)
+        self.grid_service_alerte.addWidget(self.txt_S3_region_name,14,1)
 
         self.Layout_bouton = QHBoxLayout()
         self.Layout_bouton.addWidget(self.bouton_annuler, Qt.AlignmentFlag.AlignLeft)

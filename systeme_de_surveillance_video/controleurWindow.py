@@ -34,6 +34,7 @@ class ControleurWindow:
     _mail_recep : str
     _num_exp : str
     _num_recep : str
+    _s3_name : str
     _s3_key_id : str
     _s3_key_secret : str
     _s3_end_point : str
@@ -62,6 +63,7 @@ class ControleurWindow:
         self._mail_recep = ""
         self._num_exp = ""
         self._num_recep = ""
+        self._s3_name = ""
         self._s3_key_id = ""
         self._s3_key_secret = ""
         self._s3_end_point = ""
@@ -181,6 +183,7 @@ class ControleurWindow:
         self.window_parametre.txt_mail_reception.setText(self._mail_recep)
         self.window_parametre.txt_num_expédition.setText(self._num_exp)
         self.window_parametre.txt_num_reception.setText(self._num_recep)
+        self.window_parametre.txt_s3_name.setText(self._s3_name)
         self.window_parametre.txt_S3_key_id.setText(self._s3_key_id)
         self.window_parametre.txt_S3_key_secret.setText(self._s3_key_secret)
         self.window_parametre.txt_S3_end_point.setText(self._s3_end_point)
@@ -214,6 +217,7 @@ class ControleurWindow:
             self.window_parametre.txt_api_key_secret,
             self.window_parametre.txt_num_expédition,
             self.window_parametre.txt_num_reception,
+            self.window_parametre.txt_S3_name,
             self.window_parametre.txt_S3_key_id,
             self.window_parametre.txt_S3_key_secret,
             self.window_parametre.txt_S3_end_point,
@@ -317,11 +321,12 @@ class ControleurWindow:
         api_key_secret = self.window_parametre.txt_api_key_secret.text()
         num_exp = self.window_parametre.txt_num_expédition.text()
         num_recep = self.window_parametre.txt_num_reception.text()
+        s3_name = self.window_parametre.txt_s3_name.text()
         s3_key_id = self.window_parametre.txt_S3_key_id.text()
         s3_key_secret = self.window_parametre.txt_S3_key_secret.text()
         s3_end_point = self.window_parametre.txt_S3_end_point.text()
         s3_region_name = self.window_parametre.txt_S3_region_name.text()
-        return account_id, api_key_id, api_key_secret, num_exp, num_recep, s3_key_id, s3_key_secret, s3_end_point, s3_region_name
+        return account_id, api_key_id, api_key_secret, num_exp, num_recep, s3_name, s3_key_id, s3_key_secret, s3_end_point, s3_region_name
     def get_infos_test_alerte_courriel(self):
         account_id = self.window_parametre.txt_account_id.text()
         api_key_id = self.window_parametre.txt_api_key_id.text()
@@ -337,11 +342,12 @@ class ControleurWindow:
         mail_recep = self.window_parametre.txt_mail_reception.text()
         num_exp = self.window_parametre.txt_num_expédition.text()
         num_recep = self.window_parametre.txt_num_reception.text()
+        s3_name = self.window_parametre.txt_s3_name.texxt()
         s3_key_id = self.window_parametre.txt_S3_key_id.text()
         s3_key_secret = self.window_parametre.txt_S3_key_secret.text()
         s3_end_point = self.window_parametre.txt_S3_end_point.text()
         s3_region_name = self.window_parametre.txt_S3_region_name.text()
-        return account_id, api_key_id, api_key_secret, mail_exp, mail_recep, num_exp, num_recep, s3_key_id, s3_key_secret, s3_end_point, s3_region_name
+        return account_id, api_key_id, api_key_secret, mail_exp, mail_recep, num_exp, num_recep, s3_name, s3_key_id, s3_key_secret, s3_end_point, s3_region_name
 
     def resultat_test_alerte(self, type:str, result1:bool, result2: bool | None):
         if type == "Texto":
@@ -402,6 +408,7 @@ class ControleurWindow:
                     self._api_key_secret = self.window_parametre.txt_api_key_secret.text()
                     self._num_exp = self.window_parametre.txt_num_expédition.text()
                     self._num_recep = self.window_parametre.txt_num_reception.text()
+                    self._s3_name = self.window_parametre.txt_s3_name.text()
                     self._s3_key_id = self.window_parametre.txt_S3_key_id.text()
                     self._s3_key_secret = self.window_parametre.txt_S3_key_secret.text()
                     self._s3_end_point = self.window_parametre.txt_S3_end_point.text()
@@ -428,6 +435,7 @@ class ControleurWindow:
                     self._api_key_secret = self.window_parametre.txt_api_key_secret.text()                    
                     self._num_exp = self.window_parametre.txt_num_expédition.text()
                     self._num_recep = self.window_parametre.txt_num_reception.text()
+                    self._s3_name = self.window_parametre.txt_s3_name.text()
                     self._s3_key_id = self.window_parametre.txt_S3_key_id.text()
                     self._s3_key_secret = self.window_parametre.txt_S3_key_secret.text()
                     self._s3_end_point = self.window_parametre.txt_S3_end_point.text()
@@ -503,11 +511,11 @@ class ControleurWindow:
     def get_infos_camera(self):
         return self._url, self._nom_utilisateur, self._mdp, self._intervalle, self._sensibilite
     def get_infos_alerte_texto(self):
-        return self._account_id, self._api_key_id, self._api_key_secret, self._num_exp, self._num_recep, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name
+        return self._account_id, self._api_key_id, self._api_key_secret, self._num_exp, self._num_recep, self._s3_name, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name
     def get_infos_alerte_courriel(self):
         return self._account_id, self._api_key_id, self._api_key_secret, self._mail_exp, self._mail_recep
     def get_infos_alerte_deux(self):
-        return self._account_id, self._api_key_id, self._api_key_secret, self._mail_exp, self._mail_recep, self._num_exp, self._num_recep, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name
+        return self._account_id, self._api_key_id, self._api_key_secret, self._mail_exp, self._mail_recep, self._num_exp, self._num_recep, self._s3_name, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name
     
     def centrer_fenetre_parametre(self) -> None:
         ecran = self.window_parametre.screen()

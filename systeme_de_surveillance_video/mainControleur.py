@@ -1,5 +1,9 @@
+from tkinter import Image
+from PyQt6.QtWidgets import QMessageBox
 from controleurWindow import ControleurWindow
 from acquisitionImage import AcquisitionImage
+from twilioMailAlerte import TwilioMailAlerte
+from twilioMMSAlerte import TwilioMMSAlerte
 from threading import Thread, Event
 
 class MainControleur:
@@ -16,6 +20,7 @@ class MainControleur:
     _mail_recep : str
     _num_exp : str
     _num_recep : str
+    _s3_name : str
     _s3_key_id : str
     _s3_key_secret : str
     _s3_end_point : str
@@ -40,6 +45,7 @@ class MainControleur:
         self._mail_recep = ""
         self._num_exp = ""
         self._num_recep = ""
+        self._s3_name = ""
         self._s3_key_id = ""
         self._s3_key_secret = ""
         self._s3_end_point = ""
@@ -47,12 +53,11 @@ class MainControleur:
         
         self.controleur_window.ajouter_observateur(self.evenement_ui)
 
-        self.acquisitionImage = AcquisitionImage(self._url, self._nom_utilisateur, self._mdp)
     
     def evenement_ui(self, evenement:str, payload : object = None):
         if evenement == "demarerSurveillanceTexto":
             self._url, self._nom_utilisateur, self._mdp, self._intervalle,self._sensibilite = self.controleur_window.get_infos_camera()
-            self._account_id, self._api_key_id, self._api_key_secret, self._num_exp, self._num_recep, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name = self.controleur_window.get_infos_alerte_texto()
+            self._account_id, self._api_key_id, self._api_key_secret, self._num_exp, self._num_recep, self._s3_name, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name = self.controleur_window.get_infos_alerte_texto()
             
             
         elif evenement == "demarerSurveillanceCourriel":
@@ -62,7 +67,7 @@ class MainControleur:
             
         elif evenement == "demarerSurveillanceDeux":
             self._url, self._nom_utilisateur, self._mdp, self._intervalle,self._sensibilite = self.controleur_window.get_infos_camera()
-            self._account_id, self._api_key_id, self._api_key_secret, self._mail_exp, self._mail_recep, self._num_exp, self._num_recep, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name = self.controleur_window.get_infos_alerte_deux()
+            self._account_id, self._api_key_id, self._api_key_secret, self._mail_exp, self._mail_recep, self._num_exp, self._num_recep, self._s3_name, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name = self.controleur_window.get_infos_alerte_deux()
 
             
         elif evenement == "arreterSurveillance":
@@ -70,22 +75,67 @@ class MainControleur:
             pass
         elif evenement == "testerCamera":
             self._url, self._nom_utilisateur, self._mdp, self._intervalle,self._sensibilite = self.controleur_window.get_infos_camera()
-            #controleur_window.resultat_test_camera(#resultat)
-            pass
+            acquisitionImageTesteCamera = AcquisitionImage(self._url, self._nom_utilisateur, self._mdp)
+            self.controleur_window.resultat_test_camera(acquisitionImageTesteCamera.connection_camera())
+
         elif evenement == "testerAlerteTexto":
-            #controleur_window.get_infos_test_alerte_texto()
-            pass
+            self._account_id, self._api_key_id, self._api_key_secret, self._num_exp, self._num_recep, self._s3_name, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name = self.controleur_window.get_infos_test_alerte_texto()
+            twillio_test_texto_alerte = TwilioMMSAlerte(self._account_id, self._api_key_id, self._api_key_secret, self._num_exp, self._num_recep, self._s3_name, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name)
+            img = Image.open("test.png")
+            if not twillio_test_texto_alerte.generer_alerte(img,"TEST", "TEST"):
+                QMessageBox.critical(
+                    self.controleur_window.window_parametre,
+                    "Erreur",
+                    "Impossible de generer une alerte",
+                )
+            else:
+                resultat_test_alerte_texto : bool = twillio_test_texto_alerte.envoyer_alerte()
+            
+            self.controleur_window.resultat_test_alerte("Texto", resultat_test_alerte_texto)
+
         elif evenement == "testerAlerteCourriel":
-            #controleur_window.get_infos_test_alerte_courriel()
-            pass
+            self._account_id, self._api_key_id, self._api_key_secret, self._mail_exp, self._mail_recep = self.controleur_window.get_infos_test_alerte_courriel()
+            twillio_test_texto_alerte = TwilioMailAlerte(self._account_id, self._api_key_id, self._api_key_secret, self._mail_exp, "", self._mail_recep, "")    
+            img = Image.open("test.png")
+            if not twillio_test_texto_alerte.generer_alerte(img,"TEST", "TEST"):
+                QMessageBox.critical(
+                    self.controleur_window.window_parametre,
+                    "Erreur",
+                    "Impossible de generer une alerte",
+                )
+            else:
+                resultat_test_alerte_texto : bool = twillio_test_texto_alerte.envoyer_alerte()
+            
+            self.controleur_window.resultat_test_alerte("Courriel", resultat_test_alerte_texto)
+
         elif evenement == "testerAlerteDeux":
-            #controleur_window.get_infos_alerte_texto()
-            #controleur_window.get_infos_alerte_courriel()
-            pass
+            self._account_id, self._api_key_id, self._api_key_secret, self._num_exp, self._num_recep, self._s3_name, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name = self.controleur_window.get_infos_test_alerte_texto()
+            twillio_test_texto_alerte = TwilioMMSAlerte(self._account_id, self._api_key_id, self._api_key_secret, self._num_exp, self._num_recep, self._s3_name, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name)
+            img = Image.open("test.png")
+            if not twillio_test_texto_alerte.generer_alerte(img,"TEST", "TEST"):
+                QMessageBox.critical(
+                    self.controleur_window.window_parametre,
+                    "Erreur",
+                    "Impossible de generer une alerte",
+                )
+            else:
+                resultat_test_alerte_texto : bool = twillio_test_texto_alerte.envoyer_alerte()
+            
+            self.controleur_window.resultat_test_alerte("Texto", resultat_test_alerte_texto)
 
-    def surveillance(self, ):
-        while not self._thread_surveillance_event.is_set():
-
+            self._account_id, self._api_key_id, self._api_key_secret, self._mail_exp, self._mail_recep = self.controleur_window.get_infos_test_alerte_courriel()
+            twillio_test_texto_alerte = TwilioMailAlerte(self._account_id, self._api_key_id, self._api_key_secret, self._mail_exp, "", self._mail_recep, "")    
+            img = Image.open("test.png")
+            if not twillio_test_texto_alerte.generer_alerte(img,"TEST", "TEST"):
+                QMessageBox.critical(
+                    self.controleur_window.window_parametre,
+                    "Erreur",
+                    "Impossible de generer une alerte",
+                )
+            else:
+                resultat_test_alerte_texto : bool = twillio_test_texto_alerte.envoyer_alerte()
+            
+            self.controleur_window.resultat_test_alerte("Courriel", resultat_test_alerte_texto)            
 
     
        
