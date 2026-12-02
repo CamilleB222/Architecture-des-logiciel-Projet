@@ -1,4 +1,4 @@
-from PyQt6.QtWidgets import QFrame, QLabel, QPushButton, QSizePolicy, QVBoxLayout, QWidget, QGridLayout, QApplication
+from PyQt6.QtWidgets import QLabel, QPushButton, QSizePolicy, QVBoxLayout, QWidget, QGridLayout, QApplication
 from PyQt6.QtCore import Qt
 
 import sys
@@ -39,17 +39,6 @@ class WindowPrincipale(QWidget):
                 font-size: 16px;
             }
         """)
-        
-        
-        #self.cadre_video = QFrame()
-        #self.cadre_video.setFrameShape(QFrame.Shape.Box)
-        #self.cadre_video.setStyleSheet("""
-        #    QFrame{
-        #        background-color: #121212;
-        #        border: 2px solid #444;
-        #        border-radius: 8px;
-        #    }
-        #""")
 
         self.layout_entete = QGridLayout()
         self.layout_entete.addWidget(self.label_camera,0,0)
