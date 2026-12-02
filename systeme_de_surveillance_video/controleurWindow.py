@@ -183,16 +183,16 @@ class ControleurWindow:
         self.window_parametre.txt_mail_reception.setText(self._mail_recep)
         self.window_parametre.txt_num_expédition.setText(self._num_exp)
         self.window_parametre.txt_num_reception.setText(self._num_recep)
-        self.window_parametre.txt_s3_name.setText(self._s3_name)
+        self.window_parametre.txt_S3_name.setText(self._s3_name)
         self.window_parametre.txt_S3_key_id.setText(self._s3_key_id)
         self.window_parametre.txt_S3_key_secret.setText(self._s3_key_secret)
         self.window_parametre.txt_S3_end_point.setText(self._s3_end_point)
         self.window_parametre.txt_S3_region_name.setText(self._s3_region_name)
 
         if self._surveillance_camera:
-            self.window_parametre.bouton_enregistrer.setEnabled(True)
-        else:
             self.window_parametre.bouton_enregistrer.setEnabled(False)
+        else:
+            self.window_parametre.bouton_enregistrer.setEnabled(True)
 
         self.window_parametre.type.currentTextChanged.connect(self.changement_type_alerte)
         self.changement_type_alerte(self._type_alerte)
