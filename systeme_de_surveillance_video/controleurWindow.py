@@ -1,8 +1,9 @@
 import numpy as np
-from PyQt6.QtWidgets import QMessageBox, QWidget, QLabel
+from PyQt6.QtWidgets import QDialog, QLabel, QMessageBox, QVBoxLayout, QWidget
 from PyQt6.QtCore import QTimer, Qt
 from PyQt6.QtGui import QImage,QPixmap
 from typing import Callable
+from PIL import Image
 
 from windowPrincipale import WindowPrincipale
 from windowParametre import WindowParametre
@@ -146,6 +147,54 @@ class ControleurWindow:
         qimg = QImage(arr.data, w, h, bytes_per_line, QImage.Format.Format_RGB888)
         return QPixmap.fromImage(qimg.copy())
 
+    def resultat_alerte (self, resultat : bool, img : Image.Image | None = None):
+        if not resultat:
+            return
+        
+        img_affichable = self.pil_to_pixmap(img)
+
+        fenetre_alerte = QDialog(self.window_principal)
+        fenetre_alerte.setWindowTitle("Changement détecté")
+        layout = QVBoxLayout(fenetre_alerte)
+
+        if self._type_alerte == "Texto":
+            description = "Un changement à été détecté par la caméra, vous aller recevoir une alerte par texto"
+        elif self._type_alerte == "Courriel":
+            description = "Un changement à été détecté par la caméra, vous aller recevoir une alerte par courriel"
+        else:
+            description = "Un changement à été détecté par la caméra, vous aller recevoir une alerte par texto et par courriel"
+        infos = QLabel(description)
+        
+        image = QLabel()
+        image.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        if img is not None:
+            img_affichable = self.pil_to_pixmap(img)
+            image.setPixmap(
+                img_affichable.scaled(
+                    800,
+                    600,
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation,
+                )
+            )
+        else: 
+            image.setText("Aucune image d'alerte disponible")
+            
+        layout.addWidget(infos, Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(image)
+        fenetre_alerte.resize(820,620)
+        fenetre_alerte.show()
+        QTimer.singleShot(2000, fenetre_alerte.close)
+
+
+    def pil_to_pixmap(self, img : Image.Image):
+        rgb = img.convert("RGB")
+        w, h = rgb.size
+        data = rgb.tobytes("raw", "RGB")
+        bytes_par_ligne = 3 * w
+        qimg = QImage(data, w, h, bytes_par_ligne, QImage.Format.Format_RGB888)
+        return QPixmap.fromImage(qimg.copy())
     
     def gerer_bouton_parametre(self):
         self.window_parametre = WindowParametre()

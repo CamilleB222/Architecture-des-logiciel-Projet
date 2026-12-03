@@ -6,7 +6,9 @@ from acquisitionImage import AcquisitionImage
 from twilioMailAlerte import TwilioMailAlerte
 from twilioMMSAlerte import TwilioMMSAlerte
 from threading import Thread, Event
+from detection_personne import analyser_images
 import numpy as np
+
 
 class MainControleur:
     _url : str
@@ -31,6 +33,11 @@ class MainControleur:
     _thread_surveillance : Thread
     _thread_surveillance_event : Event
 
+    _type_alerte : str
+    _img1 : Image.Image | None
+    _img2 : Image.Image | None
+    _img_alerte : Image.Image | None
+
 
     def __init__(self):
         self.controleur_window = ControleurWindow()
@@ -53,9 +60,13 @@ class MainControleur:
         self._s3_end_point = ""
         self._s3_region_name = ""
 
-        
         self._thread_surveillance = None
         self._thread_surveillance_event = None
+
+        self._type_alerte = ""
+        self._img1 = None
+        self._img2 = None
+        self._img_alerte = None
         
         self.controleur_window.ajouter_observateur(self.evenement_ui)
 
@@ -64,16 +75,19 @@ class MainControleur:
         if evenement == "demarrerSurveillanceTexto":
             self.get_infos_camera()
             self.get_infos_alerte("Texto")
+            self._type_alerte = "Texto"
             self.demarrer_surveillance()            
             
         elif evenement == "demarrerSurveillanceCourriel":
             self.get_infos_camera()
             self.get_infos_alerte("Courriel")
+            self._type_alerte = "Courriel"
             self.demarrer_surveillance()
 
         elif evenement == "demarrerSurveillanceDeux":
             self.get_infos_camera()
             self.get_infos_alerte("Deux")
+            self._type_alerte = "Deux"
             self.demarrer_surveillance()
             
         elif evenement == "arreterSurveillance":
@@ -109,6 +123,9 @@ class MainControleur:
             self._thread_surveillance = None
 
         self._thread_surveillance_event = None
+        self._img1 = None
+        self._img2 = None
+        self._img_alerte = None
     
     def surveillance(self):
         acquisitionImage = AcquisitionImage(self._url, self._nom_utilisateur, self._mdp)
@@ -116,9 +133,24 @@ class MainControleur:
             if not self._thread_surveillance_event.wait(timeout=self._intervalle):
                 image : np.ndarray = acquisitionImage.get_image()
                 self.controleur_window.rafraichir_image(image)
-                #TODO Ajouter l'envoie de l'image aux système de traitement
-    
+                #envoie de l'image au système de traitement
+                self._img1 = self._img2
+                self._img2 = image
+                if self._img1 is None:
+                    pass
+                else:
+                    resultat = analyser_images(self._img1, self._img2)
+                    pourcentage = resultat["pourcentage_changement"]
+                    nb_sections = resultat["sections_analysees"]
+                    nb_total = resultat["sections_totales"]
+                    nb_personnes = resultat["personnes"]
+                    self._img_alerte = resultat["image_alerte"]
 
+                    if self._img_alerte != None:
+                        self.envoyer_alerte()
+                        self.controleur_window.resultat_alerte(True, self._img_alerte)
+
+                
     def get_infos_camera(self):
         self._url, self._nom_utilisateur, self._mdp, self._intervalle,self._sensibilite = self.controleur_window.get_infos_camera()
         return
@@ -166,7 +198,7 @@ class MainControleur:
                 else:
                     resultat_test_alerte_texto : bool = twillio_test_texto_alerte.envoyer_alerte()
             else:
-                resultat_test_alerte_texto : bool = twillio_test_texto_alerte.envoyer_alerte()
+                resultat_test_alerte_texto : bool = False
 
             if type == "Texto":
                 self.controleur_window.resultat_test_alerte("Texto", resultat_test_alerte_texto)
@@ -194,3 +226,39 @@ class MainControleur:
 
         if type == "Deux":
             self.controleur_window.resultat_test_alerte("Deux", resultat_test_alerte_texto, resultat_test_alerte_courriel)
+
+    def envoyer_alerte(self):
+        if self._type_alerte == "Texto" or self._type_alerte == "Deux":
+            twillio_texto_alerte = TwilioMMSAlerte(self._account_id, self._api_key_id, self._api_key_secret, self._num_exp, self._num_recep, self._s3_name, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name)
+
+            if not twillio_texto_alerte.generer_alerte(self._img_alerte,"Camera", "Laboratoire"):
+                QMessageBox.critical(
+                    self.controleur_window.window_parametre,
+                    "Erreur",
+                    "Impossible de generer une alerte",
+                )
+                resultat_alerte_texto = False
+            else:
+                resultat_alerte_texto : bool = twillio_texto_alerte.envoyer_alerte()
+
+            if self._type_alerte == "Texto":
+                self.controleur_window.resultat_test_alerte("Texto", resultat_alerte_texto)
+
+        if self._type_alerte == "Courriel" or self._type_alerte == "Deux":
+            twillio_courriel_alerte = TwilioMMSAlerte(self._account_id, self._api_key_id, self._api_key_secret, self._num_exp, self._num_recep, self._s3_name, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name)
+            
+            if not twillio_courriel_alerte.generer_alerte(self._img_alerte,"Camera", "Laboratoire"):
+                QMessageBox.critical(
+                    self.controleur_window.window_parametre,
+                    "Erreur",
+                    "Impossible de generer une alerte",
+                )
+                resultat_alerte_courriel = False
+            else:
+                resultat_alerte_courriel : bool = twillio_courriel_alerte.envoyer_alerte()
+
+            if self._type_alerte == "Courriel":
+                self.controleur_window.resultat_test_alerte("Courriel", resultat_alerte_courriel)
+
+        if self._type_alerte == "Deux":
+            self.controleur_window.resultat_test_alerte("Deux", resultat_alerte_texto, resultat_alerte_courriel)
