@@ -105,7 +105,16 @@ class ControleurWindow:
                 self.window_principal.bouton_demarrer.setText("Arrêter la surveillance")
                 self.window_principal.bouton_demarrer.setStyleSheet(STYLE_ROUGE)
                 self._surveillance_camera = True
-                self.notifier("demarerSurveillance")
+                if self._type_alerte == "Texto":
+                    self.notifier("demarrerSurveillanceTexto")
+                    return
+                elif self._type_alerte == "Courriel":
+                    self.notifier("demarrerSurveillanceCourriel")
+                    return
+                else:
+                    self.notifier("demarrerSurveillanceDeux")
+                    return
+        
         #Si surveillance en cours
         else:
             self.window_principal.bouton_demarrer.setText("Démarrer la surveillance")
@@ -114,6 +123,7 @@ class ControleurWindow:
             self.window_principal.label_image.setText("Attente d'une image...")
             self._surveillance_camera = False
             self.notifier("arreterSurveillance")
+            return
 
     def rgb_to_pixmap(self, frame_rgb : np.ndarray) -> QPixmap:
         arr = np.ascontiguousarray(frame_rgb, dtype=np.uint8)
@@ -139,24 +149,24 @@ class ControleurWindow:
     def gerer_bouton_parametre(self):
         self.window_parametre = WindowParametre()
 
-        self.window_parametre.show()
         self.windowParametre()
+        self.window_parametre.show()
 
     def windowParametre(self):
         self.window_parametre.txt_URL.setText(self._url)
         self.window_parametre.txt_nom_utilisateur.setText(self._nom_utilisateur)
         self.window_parametre.txt_mdp.setText(self._mdp)
-        if self._intervalle == 500:
+        if self._intervalle == 0.5:
             self.window_parametre.interval.setCurrentIndex(1)
-        elif self._intervalle == 1000:
+        elif self._intervalle == 1:
             self.window_parametre.interval.setCurrentIndex(2)
-        elif self._intervalle == 2000:
+        elif self._intervalle == 2:
             self.window_parametre.interval.setCurrentIndex(3)
-        elif self._intervalle == 3000:
+        elif self._intervalle == 3:
             self.window_parametre.interval.setCurrentIndex(4)
-        elif self._intervalle == 4000:
+        elif self._intervalle == 4:
             self.window_parametre.interval.setCurrentIndex(5)
-        elif self._intervalle == 5000:
+        elif self._intervalle == 5:
             self.window_parametre.interval.setCurrentIndex(6)
         else:
             self.window_parametre.interval.setCurrentIndex(0)
@@ -343,14 +353,14 @@ class ControleurWindow:
         mail_recep = self.window_parametre.txt_mail_reception.text()
         num_exp = self.window_parametre.txt_num_expédition.text()
         num_recep = self.window_parametre.txt_num_reception.text()
-        s3_name = self.window_parametre.txt_s3_name.texxt()
+        s3_name = self.window_parametre.txt_S3_name.text()
         s3_key_id = self.window_parametre.txt_S3_key_id.text()
         s3_key_secret = self.window_parametre.txt_S3_key_secret.text()
         s3_end_point = self.window_parametre.txt_S3_end_point.text()
         s3_region_name = self.window_parametre.txt_S3_region_name.text()
         return account_id, api_key_id, api_key_secret, mail_exp, mail_recep, num_exp, num_recep, s3_name, s3_key_id, s3_key_secret, s3_end_point, s3_region_name
 
-    def resultat_test_alerte(self, type:str, result1:bool, result2: bool | None):
+    def resultat_test_alerte(self, type:str, result1:bool, result2: bool | None = None):
         if type == "Texto":
             if result1:
                 QMessageBox.warning(self.window_parametre, "Teste alerte par texto", "Teste de la notification par texto réussi.")
@@ -450,17 +460,17 @@ class ControleurWindow:
             self._nom_utilisateur = self.window_parametre.txt_nom_utilisateur.text()
             self._mdp = self.window_parametre.txt_mdp.text()
             if self.window_parametre.interval.currentText() == "0.5 sec":
-                self._intervalle = 500
+                self._intervalle = 0.5
             elif self.window_parametre.interval.currentText() == "1 sec":
-                self._intervalle = 1000
+                self._intervalle = 1
             elif self.window_parametre.interval.currentText() == "2 sec":
-                self._intervalle = 2000
+                self._intervalle = 2
             elif self.window_parametre.interval.currentText() == "3 sec":
-                self._intervalle = 3000
+                self._intervalle = 3
             elif self.window_parametre.interval.currentText() == "4 sec":
-                self._intervalle = 4000  
+                self._intervalle = 4  
             elif self.window_parametre.interval.currentText() == "5 sec":
-                self._intervalle = 5000                                                          
+                self._intervalle = 5                                                          
             self._sensibilite = self.window_parametre.sensibilite.currentText()
             self.window_parametre.close()
             self._camera_valide = True

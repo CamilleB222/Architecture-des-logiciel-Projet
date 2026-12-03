@@ -25,7 +25,8 @@ class TwilioMailAlerte(TwilioAlerte):
         self.to_name = to_name
 
     def _generer_corps_html(self, donnees: dict) -> str:
-        chemin_template = Path("alerte_template.html")
+
+        chemin_template = Path(__file__).resolve().parent / "alerte_template.html"
         contenu_brut = chemin_template.read_text(encoding="utf-8")
         template = Template(contenu_brut)
         return template.safe_substitute(donnees)

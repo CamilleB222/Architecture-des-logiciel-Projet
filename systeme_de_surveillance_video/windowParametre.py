@@ -79,12 +79,12 @@ class WindowParametre(QWidget):
         
         self.infos_alerte_mail = [
             self.label_mail_expedition,
-            self.txt_mail_expédition,     
+            self.txt_mail_expédition, 
+            self.label_mail_reception,
+            self.txt_mail_reception,                
         ]
 
         self.infos_alerte_texto = [
-            self.label_mail_reception,
-            self.txt_mail_reception,
             self.label_num_expedition,
             self.txt_num_expédition,
             self.label_num_reception,
