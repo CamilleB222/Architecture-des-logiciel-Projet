@@ -59,7 +59,7 @@ class MainControleur:
         
         self.controleur_window.ajouter_observateur(self.evenement_ui)
 
-    
+    #Réaction au notification de controleurWindow
     def evenement_ui(self, evenement:str, payload : object = None):
         if evenement == "demarrerSurveillanceTexto":
             self.get_infos_camera()

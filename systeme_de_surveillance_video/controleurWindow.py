@@ -75,6 +75,7 @@ class ControleurWindow:
         self.window_principal.bouton_demarrer.clicked.connect(self.gerer_bouton_demarrer)
         self.window_principal.bouton_parametre.clicked.connect(self.gerer_bouton_parametre)
 
+    #Gestion observateur
     def ajouter_observateur(self, observateur : Observateur) -> None:
         if observateur not in self._observateurs:
             self._observateurs.append(observateur)
@@ -114,7 +115,6 @@ class ControleurWindow:
                 else:
                     self.notifier("demarrerSurveillanceDeux")
                     return
-        
         #Si surveillance en cours
         else:
             self.window_principal.bouton_demarrer.setText("Démarrer la surveillance")
@@ -124,6 +124,20 @@ class ControleurWindow:
             self._surveillance_camera = False
             self.notifier("arreterSurveillance")
             return
+        
+    def rafraichir_image(self, frame : np.ndarray):
+            image = self.window_principal.label_image
+            if frame is None:
+                image.clear()
+                image.setText("Aucune image disponible")
+                return
+            pixmap = self.rgb_to_pixmap(frame)
+            scaled = pixmap.scaled(
+                image.size(),
+                Qt.AspectRatioMode.KeepAspectRatio,
+                Qt.TransformationMode.SmoothTransformation,
+            )
+            image.setPixmap(scaled)
 
     def rgb_to_pixmap(self, frame_rgb : np.ndarray) -> QPixmap:
         arr = np.ascontiguousarray(frame_rgb, dtype=np.uint8)
@@ -132,20 +146,7 @@ class ControleurWindow:
         qimg = QImage(arr.data, w, h, bytes_per_line, QImage.Format.Format_RGB888)
         return QPixmap.fromImage(qimg.copy())
 
-    def rafraichir_image(self, frame : np.ndarray):
-        image = self.window_principal.label_image
-        if frame is None:
-            image.clear()
-            image.setText("Aucune image disponible")
-            return
-        pixmap = self.rgb_to_pixmap(frame)
-        scaled = pixmap.scaled(
-            image.size(),
-            Qt.AspectRatioMode.KeepAspectRatio,
-            Qt.TransformationMode.SmoothTransformation,
-        )
-        image.setPixmap(scaled)
-
+    
     def gerer_bouton_parametre(self):
         self.window_parametre = WindowParametre()
 
@@ -153,6 +154,7 @@ class ControleurWindow:
         self.window_parametre.show()
 
     def windowParametre(self):
+        #entré les anciennes valeurs
         self.window_parametre.txt_URL.setText(self._url)
         self.window_parametre.txt_nom_utilisateur.setText(self._nom_utilisateur)
         self.window_parametre.txt_mdp.setText(self._mdp)
@@ -199,8 +201,10 @@ class ControleurWindow:
         self.window_parametre.txt_S3_end_point.setText(self._s3_end_point)
         self.window_parametre.txt_S3_region_name.setText(self._s3_region_name)
 
+        #On ne peut pas modifier les parametres si la surveillance est en cours
         if self._surveillance_camera:
             self.window_parametre.bouton_enregistrer.setEnabled(False)
+            QMessageBox.information(self.window_parametre, "Enregistrement", "Pour pouvoir modifier les paramètes, veuillez arrêter la surveillance.")
         else:
             self.window_parametre.bouton_enregistrer.setEnabled(True)
 
@@ -249,6 +253,7 @@ class ControleurWindow:
         self.window_parametre.bouton_annuler.clicked.connect(self.gerer_bouton_annuler)
         self.window_parametre.bouton_enregistrer.clicked.connect(self.gerer_bouton_enregistrer)
 
+    #Pour changer l'affichage selon le type d'alerte demandé
     def changement_type_alerte(self, type : str):
         afficher_commun = type in ("Texto", "Courriel", "Les deux")
         afficher_texto = type in ("Texto", "Les deux")
@@ -274,6 +279,7 @@ class ControleurWindow:
         self._tester_alerte_courriel = False
     
     def gerer_bouton_tester_camera(self):
+        #On peut seulement tester si tous les champs sont remplis
         if self.window_parametre.txt_URL.text().strip() == "" or self.window_parametre.txt_nom_utilisateur.text().strip() == "" or self.window_parametre.txt_mdp.text().strip() == "" or self.window_parametre.sensibilite.currentText() == "Choix":
             QMessageBox.warning(self.window_parametre, "Teste caméra", "Veuillez remplir tous les champs de la section 'Caméra'.")
             return
@@ -281,6 +287,7 @@ class ControleurWindow:
             self.notifier("testerCamera")
             return
 
+    #Envoyer infos entré dans les champs 
     def get_infos_test_camera(self):
         url = self.window_parametre.txt_URL.text()
         nom_utilisateur = self.window_parametre.txt_nom_utilisateur.text()
@@ -300,6 +307,7 @@ class ControleurWindow:
             return            
 
     def gerer_bouton_tester_alerte(self, type:str):
+        #On peut seulement tester si tous les champs sont remplis
         if self.window_parametre.txt_account_id.text().strip() == "" or self.window_parametre.txt_api_key_id.text().strip() == "" or self.window_parametre.txt_api_key_secret.text().strip() == "" or self.window_parametre.type.currentText() == "Choix":
             QMessageBox.warning(self.window_parametre, "Teste alerte", "Veuillez remplir tous les champs de la section 'Service d'alerte'.")
             return
@@ -326,6 +334,7 @@ class ControleurWindow:
                     self.notifier("testerAlerteDeux")
                     return
 
+    #Envoyer infos entré dans les champs
     def get_infos_test_alerte_texto(self):
         account_id = self.window_parametre.txt_account_id.text()
         api_key_id = self.window_parametre.txt_api_key_id.text()
@@ -402,9 +411,9 @@ class ControleurWindow:
     def gerer_bouton_annuler(self):
         self.window_parametre.close()
 
+    #On peut seulement enregistrer si les test camera et alerte on réussi
     def gerer_bouton_enregistrer(self):
         #si test de caméra réussi
-
         if self._tester_camera:
             self._camera_valide = True
             if self.window_parametre.type.currentText() == "Choix":
@@ -519,6 +528,7 @@ class ControleurWindow:
                     self._alerte_valide = True
                     return             
 
+    #Envoyé infos qui sont enregistré donc déjà tester
     def get_infos_camera(self):
         return self._url, self._nom_utilisateur, self._mdp, self._intervalle, self._sensibilite
     def get_infos_alerte_texto(self):
