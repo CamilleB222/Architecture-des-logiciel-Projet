@@ -1,0 +1,28 @@
+
+# Environnement virtuel Python
+.venv/
+
+# Fichiers temporaires Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Images utilisées pour les tests
+testCamera*.jpg
+
+# Images générées par les tests et la détection
+alerte_test*.jpg
+personnes_*.jpg
+masque_*.png
+resultats/
+
+# Fichiers temporaires et journaux
+*.log
+*.tmp
+
+# Variables d'environnement et informations sensibles
+.env
+.env.*
+!.env.example
+
