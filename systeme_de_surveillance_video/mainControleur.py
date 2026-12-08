@@ -8,6 +8,7 @@ from twilioMMSAlerte import TwilioMMSAlerte
 from threading import Thread, Event
 from detection_personne import analyser_images
 import numpy as np
+from PyQt6.QtCore import QTimer
 
 
 class MainControleur:
@@ -30,8 +31,8 @@ class MainControleur:
     _s3_end_point : str
     _s3_region_name : str
 
-    _thread_surveillance : Thread
-    _thread_surveillance_event : Event
+    _thread_surveillance : Thread | None
+    _thread_surveillance_event : Event | None
 
     _type_alerte : str
     _img1 : Image.Image | None
@@ -117,7 +118,8 @@ class MainControleur:
         self._thread_surveillance.start()
 
     def arreter_surveillance(self):
-        self._thread_surveillance_event.set()
+        if self._thread_surveillance_event is not None:
+            self._thread_surveillance_event.set()
         if self._thread_surveillance is not None:
             self._thread_surveillance.join()
             self._thread_surveillance = None
@@ -129,9 +131,13 @@ class MainControleur:
     
     def surveillance(self):
         acquisitionImage = AcquisitionImage(self._url, self._nom_utilisateur, self._mdp)
-        while not self._thread_surveillance_event.is_set():
+        while self._thread_surveillance_event is not None and not self._thread_surveillance_event.is_set():
             if not self._thread_surveillance_event.wait(timeout=self._intervalle):
-                image : np.ndarray = acquisitionImage.get_image()
+                image : np.ndarray | None = acquisitionImage.get_image()
+
+                if image is None:
+                    pass
+
                 self.controleur_window.rafraichir_image(image)
                 #envoie de l'image au système de traitement
                 self._img1 = self._img2
@@ -148,7 +154,7 @@ class MainControleur:
 
                     if self._img_alerte != None:
                         self.envoyer_alerte()
-                        self.controleur_window.resultat_alerte(True, self._img_alerte)
+                        QTimer.singleShot(0, lambda: self.controleur_window.resultat_alerte(True, self._img_alerte))
 
                 
     def get_infos_camera(self):
