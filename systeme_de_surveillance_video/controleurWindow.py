@@ -92,7 +92,7 @@ class ControleurWindow:
     def gerer_bouton_demarrer(self):
         #Si pas de surveillance en cours
         if self._surveillance_camera is False:
-            """#Si pas de caméra connecté ni d'alerte configuré (fonctionnelle)
+            #Si pas de caméra connecté ni d'alerte configuré (fonctionnelle)
             if self._camera_valide is False and self._alerte_valide is False:
                 QMessageBox.warning(self.window_principal, "Caméra et alerte non configurée", "Veuillez entrer les informations de la caméra et les alertes dans les paramètres et tester.")
                 return
@@ -115,17 +115,17 @@ class ControleurWindow:
                     return
                 else:
                     self.notifier("demarrerSurveillanceDeux")
-                    return"""
+                    return
 
             #test
-            
+            """
             self.window_principal.bouton_demarrer.setText("Arrêter la surveillance")
             self.window_principal.bouton_demarrer.setStyleSheet(STYLE_ROUGE)
             self._surveillance_camera = True
             img_rgb = np.zeros((3, 3, 3), dtype=np.uint8)
             img_rgb[1, 1] = [255, 255, 255]
             self.rafraichir_image(img_rgb)
-            
+            """
             
         #Si surveillance en cours
         else:
