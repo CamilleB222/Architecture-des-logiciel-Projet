@@ -29,7 +29,7 @@ class WindowPrincipale(QWidget):
             QSizePolicy.Policy.Expanding,
             QSizePolicy.Policy.Expanding,
         )
-        self.label_image.setMinimumSize(640, 360)
+        self.label_image.setMinimumSize(700, 400)
         self.label_image.setStyleSheet("""
             QLabel {
                 border: 2px solid #000000;
