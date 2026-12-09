@@ -103,6 +103,7 @@ class ControleurWindow:
                 QMessageBox.warning(self.window_principal, "Alerte non configurée", "Veuillez entrer les informations pour les alertes dans les paramètres et tester.")
                 return
             #Si caméra connecté (fonctionnelle)
+            
             else:
                 self.window_principal.bouton_demarrer.setText("Arrêter la surveillance")
                 self.window_principal.bouton_demarrer.setStyleSheet(STYLE_ROUGE)
@@ -117,16 +118,6 @@ class ControleurWindow:
                     self.notifier("demarrerSurveillanceDeux")
                     return
 
-            #test
-            """
-            self.window_principal.bouton_demarrer.setText("Arrêter la surveillance")
-            self.window_principal.bouton_demarrer.setStyleSheet(STYLE_ROUGE)
-            self._surveillance_camera = True
-            img_rgb = np.zeros((3, 3, 3), dtype=np.uint8)
-            img_rgb[1, 1] = [255, 255, 255]
-            self.rafraichir_image(img_rgb)
-            """
-            
         #Si surveillance en cours
         else:
             self.window_principal.bouton_demarrer.setText("Démarrer la surveillance")
@@ -402,7 +393,7 @@ class ControleurWindow:
         api_key_secret = self.window_parametre.txt_api_key_secret.text()
         num_exp = self.window_parametre.txt_num_expédition.text()
         num_recep = self.window_parametre.txt_num_reception.text()
-        s3_name = self.window_parametre.txt_s3_name.text()
+        s3_name = self.window_parametre.txt_S3_name.text()
         s3_key_id = self.window_parametre.txt_S3_key_id.text()
         s3_key_secret = self.window_parametre.txt_S3_key_secret.text()
         s3_end_point = self.window_parametre.txt_S3_end_point.text()
@@ -489,7 +480,7 @@ class ControleurWindow:
                     self._api_key_secret = self.window_parametre.txt_api_key_secret.text()
                     self._num_exp = self.window_parametre.txt_num_expédition.text()
                     self._num_recep = self.window_parametre.txt_num_reception.text()
-                    self._s3_name = self.window_parametre.txt_s3_name.text()
+                    self._s3_name = self.window_parametre.txt_S3_name.text()
                     self._s3_key_id = self.window_parametre.txt_S3_key_id.text()
                     self._s3_key_secret = self.window_parametre.txt_S3_key_secret.text()
                     self._s3_end_point = self.window_parametre.txt_S3_end_point.text()
@@ -516,7 +507,7 @@ class ControleurWindow:
                     self._api_key_secret = self.window_parametre.txt_api_key_secret.text()                    
                     self._num_exp = self.window_parametre.txt_num_expédition.text()
                     self._num_recep = self.window_parametre.txt_num_reception.text()
-                    self._s3_name = self.window_parametre.txt_s3_name.text()
+                    self._s3_name = self.window_parametre.txt_S3_name.text()
                     self._s3_key_id = self.window_parametre.txt_S3_key_id.text()
                     self._s3_key_secret = self.window_parametre.txt_S3_key_secret.text()
                     self._s3_end_point = self.window_parametre.txt_S3_end_point.text()

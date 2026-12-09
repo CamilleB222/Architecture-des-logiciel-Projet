@@ -89,7 +89,7 @@ def choisir_sections(masque, device):
         + integral[y][:, x]
     )
 
-    #Garder seulement les sections avec au moins 50 pixels modifiés
+    #garder seulement les sections avec au moins 50 pixels modifiés
     #.nonzero() retourne les positions qui respectent la condition
     #.tolist() convertit les résultats en liste Python
     sections = [
@@ -101,9 +101,9 @@ def choisir_sections(masque, device):
     return sections, len(xs) * len(ys)
 
 
-#Cette fonction reçoit les images et la matrice de changement et le modele PyTorch
-#Elle selectionne les sections modifiees et recherche les personnes
-#Elle retourne les rectangles et les scores et le nombre de sections
+#recoit les images et la matrice de changement et le modele PyTorch
+#elle selectionne les sections modifiees et recherche les personnes
+#elle retourne les rectangles et les scores et le nombre de sections
 def detecter_personnes(images, masque, modele, device):
 
     #Récuperer les sections selectionnes et le nombre total

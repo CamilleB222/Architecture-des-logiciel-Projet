@@ -1,14 +1,15 @@
 from PIL import Image
 from pathlib import Path
-from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtWidgets import QMessageBox, QApplication
 from controleurWindow import ControleurWindow
 from acquisitionImage import AcquisitionImage
+from signalUI import SignalUI
 from twilioMailAlerte import TwilioMailAlerte
 from twilioMMSAlerte import TwilioMMSAlerte
 from threading import Thread, Event
 from detection_personne import analyser_images
 import numpy as np
-from PyQt6.QtCore import QTimer
+from PyQt6.QtCore import QMetaObject, Qt
 
 
 class MainControleur:
@@ -39,9 +40,13 @@ class MainControleur:
     _img2 : Image.Image | None
     _img_alerte : Image.Image | None
 
+    _relai_ui : SignalUI
+
 
     def __init__(self):
         self.controleur_window = ControleurWindow()
+        self._relai_ui = SignalUI()
+        self._relai_ui.alerte_signal.connect(self.envoyer_alerte)
         
         self._url = ""
         self._nom_utilisateur = ""
@@ -153,10 +158,8 @@ class MainControleur:
                     self._img_alerte = resultat["image_alerte"]
 
                     if self._img_alerte != None:
-                        self.envoyer_alerte()
-                        QTimer.singleShot(0, lambda: self.controleur_window.resultat_alerte(True, self._img_alerte))
+                        self._relai_ui.alerte_signal.emit()
 
-                
     def get_infos_camera(self):
         self._url, self._nom_utilisateur, self._mdp, self._intervalle,self._sensibilite = self.controleur_window.get_infos_camera()
         return
@@ -248,10 +251,10 @@ class MainControleur:
                 resultat_alerte_texto : bool = twillio_texto_alerte.envoyer_alerte()
 
             if self._type_alerte == "Texto":
-                self.controleur_window.resultat_test_alerte("Texto", resultat_alerte_texto)
+                self.controleur_window.resultat_alerte(resultat_alerte_texto, self._img_alerte)
 
         if self._type_alerte == "Courriel" or self._type_alerte == "Deux":
-            twillio_courriel_alerte = TwilioMMSAlerte(self._account_id, self._api_key_id, self._api_key_secret, self._num_exp, self._num_recep, self._s3_name, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name)
+            twillio_courriel_alerte = TwilioMailAlerte(self._account_id, self._api_key_id, self._api_key_secret, self._mail_exp,"" ,self._mail_recep, "")
             
             if not twillio_courriel_alerte.generer_alerte(self._img_alerte,"Camera", "Laboratoire"):
                 QMessageBox.critical(
@@ -264,7 +267,7 @@ class MainControleur:
                 resultat_alerte_courriel : bool = twillio_courriel_alerte.envoyer_alerte()
 
             if self._type_alerte == "Courriel":
-                self.controleur_window.resultat_test_alerte("Courriel", resultat_alerte_courriel)
+                self.controleur_window.resultat_alerte(resultat_alerte_courriel, self._img_alerte)
 
         if self._type_alerte == "Deux":
-            self.controleur_window.resultat_test_alerte("Deux", resultat_alerte_texto, resultat_alerte_courriel)
+            self.controleur_window.resultat_alerte(resultat_alerte_courriel and resultat_alerte_texto, self._img_alerte)
