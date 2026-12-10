@@ -187,8 +187,13 @@ class ControleurWindow:
         layout.addWidget(infos, Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(image)
         fenetre_alerte.resize(820,620)
+        fenetre_alerte.move(0,0)
         fenetre_alerte.show()
-        QTimer.singleShot(2000, fenetre_alerte.close)
+        """duree_affichage = int(self._intervalle)*1000
+        if duree_affichage < 3000:
+            duree_affichage = 3000
+        """
+        QTimer.singleShot(2500, fenetre_alerte.close)
 
 
     def pil_to_pixmap(self, img : Image.Image):
@@ -222,14 +227,14 @@ class ControleurWindow:
             self.window_parametre.interval.setCurrentIndex(5)
         elif self._intervalle == 5:
             self.window_parametre.interval.setCurrentIndex(6)
+        elif self._intervalle == 10:
+            self.window_parametre.interval.setCurrentIndex(7)
         else:
             self.window_parametre.interval.setCurrentIndex(0)
         if self._sensibilite == "Faible":
             self.window_parametre.sensibilite.setCurrentIndex(1)
-        elif self._sensibilite == "Moyenne":
-            self.window_parametre.sensibilite.setCurrentIndex(2)
         elif self._sensibilite == "Élevée":
-            self.window_parametre.sensibilite.setCurrentIndex(3)
+            self.window_parametre.sensibilite.setCurrentIndex(2)
         else:
             self.window_parametre.sensibilite.setCurrentIndex(0)
         if self._type_alerte == "Texto":
@@ -256,7 +261,7 @@ class ControleurWindow:
         #On ne peut pas modifier les parametres si la surveillance est en cours
         if self._surveillance_camera:
             self.window_parametre.bouton_enregistrer.setEnabled(False)
-            QMessageBox.information(self.window_parametre, "Enregistrement", "Pour pouvoir modifier les paramètes, veuillez arrêter la surveillance.")
+            QMessageBox.warning(self.window_parametre, "Enregistrement", "Pour pouvoir modifier les paramètes, veuillez arrêter la surveillance.")
         else:
             self.window_parametre.bouton_enregistrer.setEnabled(True)
 
@@ -332,8 +337,8 @@ class ControleurWindow:
     
     def gerer_bouton_tester_camera(self):
         #On peut seulement tester si tous les champs sont remplis
-        if self.window_parametre.txt_URL.text().strip() == "" or self.window_parametre.txt_nom_utilisateur.text().strip() == "" or self.window_parametre.txt_mdp.text().strip() == "" or self.window_parametre.sensibilite.currentText() == "Choix":
-            QMessageBox.warning(self.window_parametre, "Teste caméra", "Veuillez remplir tous les champs de la section 'Caméra'.")
+        if self.window_parametre.txt_URL.text().strip() == "" or self.window_parametre.txt_nom_utilisateur.text().strip() == "" or self.window_parametre.txt_mdp.text().strip() == "" or self.window_parametre.interval.currentText() == "Choix" or self.window_parametre.sensibilite.currentText() == "Choix":
+            QMessageBox.warning(self.window_parametre, "Test caméra", "Veuillez remplir tous les champs de la section 'Caméra'.")
             return
         else:
             self.notifier("testerCamera")
@@ -350,7 +355,7 @@ class ControleurWindow:
 
     def resultat_test_camera(self, result : bool):
         if result:
-            QMessageBox.warning(self.window_parametre, "Caméra configurée", "Accès à la caméra réussi.")
+            QMessageBox.information(self.window_parametre, "Caméra configurée", "Accès à la caméra réussi.")
             self._tester_camera = True
             return
         else:
@@ -361,26 +366,26 @@ class ControleurWindow:
     def gerer_bouton_tester_alerte(self, type:str):
         #On peut seulement tester si tous les champs sont remplis
         if self.window_parametre.txt_account_id.text().strip() == "" or self.window_parametre.txt_api_key_id.text().strip() == "" or self.window_parametre.txt_api_key_secret.text().strip() == "" or self.window_parametre.type.currentText() == "Choix":
-            QMessageBox.warning(self.window_parametre, "Teste alerte", "Veuillez remplir tous les champs de la section 'Service d'alerte'.")
+            QMessageBox.warning(self.window_parametre, "Test alerte", "Veuillez remplir tous les champs de la section 'Service d'alerte'.")
             return
         else:
             if type == "Texto":
                 if self.window_parametre.txt_num_expédition.text().strip() == "" or self.window_parametre.txt_num_reception.text().strip() == "" or self.window_parametre.txt_S3_key_id.text().strip() == "" or self.window_parametre.txt_S3_key_secret.text().strip() == "" or self.window_parametre.txt_S3_end_point.text().strip() == "" or self.window_parametre.txt_S3_region_name.text().strip() == "":
-                    QMessageBox.warning(self.window_parametre, "Teste alerte", "Veuillez remplir tous les champs de la section 'Service d'alerte'.")
+                    QMessageBox.warning(self.window_parametre, "Test alerte", "Veuillez remplir tous les champs de la section 'Service d'alerte' pour le type d'alerte TEXTO.")
                     return
                 else:
                     self.notifier("testerAlerteTexto")
                     return
             elif type == "Courriel":
                 if self.window_parametre.txt_mail_expédition.text().strip() == "" or self.window_parametre.txt_mail_reception.text().strip() == "":
-                    QMessageBox.warning(self.window_parametre, "Teste alerte", "Veuillez remplir tous les champs de la section 'Service d'alerte'.")
+                    QMessageBox.warning(self.window_parametre, "Test alerte", "Veuillez remplir tous les champs de la section 'Service d'alerte' pour le type d'alerte COURRIEL.")
                     return
                 else:
                     self.notifier("testerAlerteCourriel")
                     return
             elif type == "Deux":
                 if self.window_parametre.txt_num_expédition.text().strip() == "" or self.window_parametre.txt_num_reception.text().strip() == "" or self.window_parametre.txt_S3_key_id.text().strip() == "" or self.window_parametre.txt_S3_key_secret.text().strip() == "" or self.window_parametre.txt_S3_end_point.text().strip() == "" or self.window_parametre.txt_S3_region_name.text().strip() == "" or self.window_parametre.txt_mail_expédition.text().strip() == "" or self.window_parametre.txt_mail_reception.text().strip() == "":
-                    QMessageBox.warning(self.window_parametre, "Teste alerte", "Veuillez remplir tous les champs de la section 'Service d'alerte'.")
+                    QMessageBox.warning(self.window_parametre, "Test alerte", "Veuillez remplir tous les champs de la section 'Service d'alerte' pour le type d'alerte LES DEUX.")
                     return                 
                 else:
                     self.notifier("testerAlerteDeux")
@@ -424,38 +429,38 @@ class ControleurWindow:
     def resultat_test_alerte(self, type:str, result1:bool, result2: bool | None = None):
         if type == "Texto":
             if result1:
-                QMessageBox.warning(self.window_parametre, "Teste alerte par texto", "Teste de la notification par texto réussi.")
+                QMessageBox.information(self.window_parametre, "Test alerte par texto", "Test de la notification par texto réussi.")
                 self._tester_alerte_texto = True
                 return
             else:
-                QMessageBox.warning(self.window_parametre, "Teste alerte par texto", "Teste de la notification par texto échoué.")
+                QMessageBox.warning(self.window_parametre, "Test alerte par texto", "Test de la notification par texto échoué.")
                 self._tester_alerte_texto = False
                 return 
         elif type == "Courriel":
             if result1:
-                QMessageBox.warning(self.window_parametre, "Teste alerte par courriel", "Teste de la notification par courriel réussi.")
+                QMessageBox.information(self.window_parametre, "Test alerte par courriel", "Test de la notification par courriel réussi.")
                 self._tester_alerte_courriel = True
                 return
             else:
-                QMessageBox.warning(self.window_parametre, "Teste alerte par courriel", "Teste de la notification par courriel échoué.")
+                QMessageBox.warning(self.window_parametre, "Test alerte par courriel", "Test de la notification par courriel échoué.")
                 self._tester_alerte_courriel = False
                 return
         elif type == "Deux":
             if result1 and result2:
-                QMessageBox.warning(self.window_parametre, "Teste alerte par texto", "Teste de la notification par texto réussi.")
+                QMessageBox.information(self.window_parametre, "Test alerte par texto et courriel", "Test de la notification par texto et courriel éussi.")
                 self._tester_alerte_texto = True
                 self._tester_alerte_courriel = True
                 return
             elif result1:
-                QMessageBox.warning(self.window_parametre, "Teste alerte par texto", "Teste de la notification par texto réussi.")
+                QMessageBox.warning(self.window_parametre, "Test alerte par texto et courriel", "Seulement test de la notification par texto réussi.")
                 self._tester_alerte_texto = True
                 return
             elif result2:
-                QMessageBox.warning(self.window_parametre, "Teste alerte par courriel", "Teste de la notification par courriel réussi.")
+                QMessageBox.warning(self.window_parametre, "Test alerte par courriel et courriel", "Seulement test de la notification par courriel réussi.")
                 self._tester_alerte_courriel = True
                 return                             
             else:
-                QMessageBox.warning(self.window_parametre, "Teste alerte par texto", "Teste de la notification par texto échoué.")
+                QMessageBox.warning(self.window_parametre, "Test alerte par texto et courriel", "Test de la notification par texto et courriel échoué.")
                 self._tester_alerte_texto = False
                 self._tester_alerte_courriel = False
                 return
@@ -520,22 +525,14 @@ class ControleurWindow:
             self._url = self.window_parametre.txt_URL.text()
             self._nom_utilisateur = self.window_parametre.txt_nom_utilisateur.text()
             self._mdp = self.window_parametre.txt_mdp.text()
-            if self.window_parametre.interval.currentText() == "0.5 sec":
-                self._intervalle = 0.5
-            elif self.window_parametre.interval.currentText() == "1 sec":
-                self._intervalle = 1
-            elif self.window_parametre.interval.currentText() == "2 sec":
-                self._intervalle = 2
-            elif self.window_parametre.interval.currentText() == "3 sec":
-                self._intervalle = 3
-            elif self.window_parametre.interval.currentText() == "4 sec":
-                self._intervalle = 4  
-            elif self.window_parametre.interval.currentText() == "5 sec":
-                self._intervalle = 5                                                          
+            intervalle_avec_sec = self.window_parametre.interval.currentText()
+            parties_intervalle = intervalle_avec_sec.split()
+            self._intervalle = int(parties_intervalle[0])                                                       
             self._sensibilite = self.window_parametre.sensibilite.currentText()
             self.window_parametre.close()
             self._camera_valide = True
             self._alerte_valide = True
+            self.window_principal.label_camera_nom.setText("Laboratoire")
             return                                            
         #si test caméra pas réussi
         else:

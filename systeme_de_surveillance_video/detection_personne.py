@@ -244,7 +244,14 @@ def initialiser_detection():
 #fonction que le controleur utilisera pour analyser deux images
 #elle compare les images et sélectionne les sections et détecte les personnes
 
-def analyser_images(image1, image2):
+def analyser_images(image1, image2, sensibilite : str):
+    #modifier le seuil personne
+    global SEUIL_PERSONNE
+    if sensibilite == "Faible":
+        SEUIL_PERSONNE = 0.99
+    else:
+        SEUIL_PERSONNE = 0.80
+
 
     #recupere le modele CuPy et le GPU deja initialises
     detection, modele, device = initialiser_detection()

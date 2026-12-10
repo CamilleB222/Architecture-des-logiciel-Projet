@@ -150,7 +150,7 @@ class MainControleur:
                 if self._img1 is None:
                     pass
                 else:
-                    resultat = analyser_images(self._img1, self._img2)
+                    resultat = analyser_images(self._img1, self._img2, self._sensibilite)
                     pourcentage = resultat["pourcentage_changement"]
                     nb_sections = resultat["sections_analysees"]
                     nb_total = resultat["sections_totales"]

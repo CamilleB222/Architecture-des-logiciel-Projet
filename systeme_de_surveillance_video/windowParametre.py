@@ -24,15 +24,15 @@ class WindowParametre(QWidget):
         self.txt_mdp = QLineEdit()
         self.label_interval = QLabel("Interval : ")
         self.interval = QComboBox()
-        self.interval.addItems(["Choix", "0.5 sec", "1 sec", "2 sec", "3 sec", "4 sec", "5 sec"])
+        self.interval.addItems(["Choix", "0.5 sec", "1 sec", "2 sec", "3 sec", "4 sec", "5 sec", "10 sec"])
         self.label_senseibilite = QLabel("Sensibilité : ")
         self.sensibilite = QComboBox()
-        self.sensibilite.addItems(["Choix", "Faible", "Moyenne", "Élevée"])
+        self.sensibilite.addItems(["Choix", "Faible", "Élevée"])#Si sensibilité faible, il faut être sur à 100% du changement pour avoir alerte
 
         self.groupe_service_alerte = QGroupBox("Service d'alerte")
         self.bouton_test_alerte = QPushButton("Tester")
         self.menu = QMenu(self)
-        self.action_texto = QAction("Texte",self)
+        self.action_texto = QAction("Texto",self)
         self.action_courriel = QAction("Courriel", self)
         self.action_deux = QAction("Les deux", self)
         self.menu.addAction(self.action_texto)
