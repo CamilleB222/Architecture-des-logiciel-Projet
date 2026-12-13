@@ -36,8 +36,8 @@ class MainControleur:
     _thread_surveillance_event : Event | None
 
     _type_alerte : str
-    _img1 : Image.Image | None
-    _img2 : Image.Image | None
+    _img1 : np.ndarray | None
+    _img2 : np.ndarray | None
     _img_alerte : Image.Image | None
 
     _relai_ui : SignalUI
@@ -141,24 +141,24 @@ class MainControleur:
                 image : np.ndarray | None = acquisitionImage.get_image()
 
                 if image is None:
-                    pass
+                    continue
 
                 self.controleur_window.rafraichir_image(image)
                 #envoie de l'image au système de traitement
                 self._img1 = self._img2
                 self._img2 = image
-                if self._img1 is None:
-                    pass
-                else:
-                    resultat = analyser_images(self._img1, self._img2, self._sensibilite)
-                    pourcentage = resultat["pourcentage_changement"]
-                    nb_sections = resultat["sections_analysees"]
-                    nb_total = resultat["sections_totales"]
-                    nb_personnes = resultat["personnes"]
-                    self._img_alerte = resultat["image_alerte"]
+                if self._img1 is None or self._sensibilite is None:
+                    continue
 
-                    if self._img_alerte != None:
-                        self._relai_ui.alerte_signal.emit()
+                resultat = analyser_images(self._img1, self._img2, self._sensibilite)
+                pourcentage = resultat["pourcentage_changement"]
+                nb_sections = resultat["sections_analysees"]
+                nb_total = resultat["sections_totales"]
+                nb_personnes = resultat["personnes"]
+                self._img_alerte = resultat["image_alerte"]
+
+                if self._img_alerte != None:
+                    self._relai_ui.alerte_signal.emit()
 
     def get_infos_camera(self):
         self._url, self._nom_utilisateur, self._mdp, self._intervalle,self._sensibilite = self.controleur_window.get_infos_camera()
@@ -191,6 +191,10 @@ class MainControleur:
             return
         
     def test_alerte(self,type:str):
+        resultat_test_alerte_texto = False
+        resultat_test_alerte_courriel = False
+
+        
         if type == "Texto" or type == "Deux":
             twillio_test_texto_alerte = TwilioMMSAlerte(self._account_id, self._api_key_id, self._api_key_secret, self._num_exp, self._num_recep, self._s3_name, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name)
             
@@ -199,6 +203,7 @@ class MainControleur:
                 img = Image.open(chemin_image)
 
                 if not twillio_test_texto_alerte.generer_alerte(img,"TEST", "TEST"):
+                    resultat_test_alerte_texto = False
                     QMessageBox.critical(
                         self.controleur_window.window_parametre,
                         "Erreur",
@@ -220,6 +225,7 @@ class MainControleur:
                 img = Image.open(chemin_image)
 
                 if not twillio_test_courriel_alerte.generer_alerte(img,"TEST", "TEST"):
+                    resultat_test_alerte_courriel = False
                     QMessageBox.critical(
                         self.controleur_window.window_parametre,
                         "Erreur",
@@ -237,10 +243,13 @@ class MainControleur:
             self.controleur_window.resultat_test_alerte("Deux", resultat_test_alerte_texto, resultat_test_alerte_courriel)
 
     def envoyer_alerte(self):
+        resultat_alerte_courriel = False
+        resultat_alerte_texto = False
+        
         if self._type_alerte == "Texto" or self._type_alerte == "Deux":
             twillio_texto_alerte = TwilioMMSAlerte(self._account_id, self._api_key_id, self._api_key_secret, self._num_exp, self._num_recep, self._s3_name, self._s3_key_id, self._s3_key_secret, self._s3_end_point, self._s3_region_name)
-
-            if not twillio_texto_alerte.generer_alerte(self._img_alerte,"Camera", "Laboratoire"):
+            
+            if self._img_alerte is  None or not twillio_texto_alerte.generer_alerte(self._img_alerte,"Camera", "Laboratoire"):
                 QMessageBox.critical(
                     self.controleur_window.window_parametre,
                     "Erreur",
@@ -256,7 +265,7 @@ class MainControleur:
         if self._type_alerte == "Courriel" or self._type_alerte == "Deux":
             twillio_courriel_alerte = TwilioMailAlerte(self._account_id, self._api_key_id, self._api_key_secret, self._mail_exp,"" ,self._mail_recep, "")
             
-            if not twillio_courriel_alerte.generer_alerte(self._img_alerte,"Camera", "Laboratoire"):
+            if self._img_alerte is  None or not twillio_courriel_alerte.generer_alerte(self._img_alerte,"Camera", "Laboratoire"):
                 QMessageBox.critical(
                     self.controleur_window.window_parametre,
                     "Erreur",
