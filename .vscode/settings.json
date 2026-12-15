@@ -1,0 +1,7 @@
+{
+    "python.testing.pytestArgs": [
+        "systeme_de_surveillance_video"
+    ],
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestEnabled": true
+}
