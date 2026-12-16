@@ -349,7 +349,7 @@ class ControleurWindow:
         url = self.window_parametre.txt_URL.text()
         nom_utilisateur = self.window_parametre.txt_nom_utilisateur.text()
         mdp = self.window_parametre.txt_mdp.text()
-        intervalle = int(self.window_parametre.interval.currentText())
+        intervalle = self.window_parametre.interval.currentText()
         sensibilite = self.window_parametre.sensibilite.currentText()
         return url, nom_utilisateur, mdp, intervalle, sensibilite
 
@@ -369,9 +369,13 @@ class ControleurWindow:
             QMessageBox.warning(self.window_parametre, "Test alerte", "Veuillez remplir tous les champs de la section 'Service d'alerte'.")
             return
         else:
+            champs_photo_texto = [self.window_parametre.txt_S3_name.text().strip(), self.window_parametre.txt_S3_key_id.text().strip(), self.window_parametre.txt_S3_key_secret.text().strip(), self.window_parametre.txt_S3_end_point.text().strip(), self.window_parametre.txt_S3_region_name.text().strip()]
             if type == "Texto":
-                if self.window_parametre.txt_num_expédition.text().strip() == "" or self.window_parametre.txt_num_reception.text().strip() == "" or self.window_parametre.txt_S3_key_id.text().strip() == "" or self.window_parametre.txt_S3_key_secret.text().strip() == "" or self.window_parametre.txt_S3_end_point.text().strip() == "" or self.window_parametre.txt_S3_region_name.text().strip() == "":
+                if self.window_parametre.txt_num_expédition.text().strip() == "" or self.window_parametre.txt_num_reception.text().strip() == "":
                     QMessageBox.warning(self.window_parametre, "Test alerte", "Veuillez remplir tous les champs de la section 'Service d'alerte' pour le type d'alerte TEXTO.")
+                    return
+                if any(champs_photo_texto) and not all(champs_photo_texto):
+                    QMessageBox.warning(self.window_parametre, "Test alerte", "Veuillez remplir tous les champs de la section 'S3' de 'Service d'alerte' pour le type d'alerte TEXTO pour recevoir une image avec l'alerte.")
                     return
                 else:
                     self.notifier("testerAlerteTexto")
@@ -527,7 +531,7 @@ class ControleurWindow:
             self._mdp = self.window_parametre.txt_mdp.text()
             intervalle_avec_sec = self.window_parametre.interval.currentText()
             parties_intervalle = intervalle_avec_sec.split()
-            self._intervalle = int(parties_intervalle[0])                                                       
+            self._intervalle = float(parties_intervalle[0])                                                       
             self._sensibilite = self.window_parametre.sensibilite.currentText()
             self.window_parametre.close()
             self._camera_valide = True
