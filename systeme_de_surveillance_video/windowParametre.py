@@ -68,6 +68,7 @@ class WindowParametre(QWidget):
         self.label_S3_region_name = QLabel("S3 region name : ")
         self.txt_S3_region_name = QLineEdit()
 
+        #Groupe pour l'affichage selon la sélection
         self.infos_alerte_communs = [
             self.label_account_id,
             self.txt_account_id,
