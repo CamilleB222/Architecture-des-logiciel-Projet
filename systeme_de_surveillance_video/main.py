@@ -39,9 +39,9 @@ def main():
     #    return
     
 
-    #tma : TwilioMailAlerte = TwilioMailAlerte(account_sid, api_key_sid, api_key_secret, "test@servadanac.ca", "Test", "camille.barrette@hotmail.com", "Camille")
-    #tmmsa : TwilioMMSAlerte = TwilioMMSAlerte(account_sid, api_key_sid, api_key_secret, "+18734379549", "+15812350888", "surveillance", garage_key_id, garage_secret_key, "https://s3.servadanac.ca", "garage")
-    #tmmsa : TwilioMMSAlerte = TwilioMMSAlerte(account_sid, api_key_sid, api_key_secret, "+18734379549", "+15812350888", "surveillance")
+    #tma : TwilioMailAlerte = TwilioMailAlerte(account_sid, api_key_sid, api_key_secret, "test@servadanac.ca", "Test", "", "Camille")
+    #tmmsa : TwilioMMSAlerte = TwilioMMSAlerte(account_sid, api_key_sid, api_key_secret, "+18734379549", "+", "surveillance", garage_key_id, garage_secret_key, "https://s3.servadanac.ca", "garage")
+    #tmmsa : TwilioMMSAlerte = TwilioMMSAlerte(account_sid, api_key_sid, api_key_secret, "+18734379549", "+", "surveillance")
 
     #img = Image.open("test.png")
 
